@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated 5-Day DLL Generator for Subjects Using the Filipino Language</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font family -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Light gray background */
+        }
+        /* Custom scrollbar for better visual separation of the main output */
+        #lesson-plan-output {
+            max-height: 80vh; /* Make it scrollable if content is long */
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        /* Custom focus styles */
+        input:focus, textarea:focus {
+            --tw-ring-color: #2563eb !important; /* Blue-600 */
+        }
+        /* Style for the fixed preliminary activities row */
+        .prelim-activities-cell {
+            min-width: 250px;
+            max-width: 250px;
+            word-break: break-word;
+            font-size: 0.8rem;
+            padding: 8px;
+            line-height: 1.4;
+            background-color: #f0f9ff; /* Lightest blue background */
+            border-right: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Main Application Container -->
+    <div class="max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-extrabold text-blue-800 mb-2">Automated 5-Day DLL Generator for Subjects Using the Filipino Language</h1>
+            <!-- Builder name added here -->
+            <p class="text-sm font-medium text-gray-500">Built by Reymond P. Samoranos</p>
+        </header>
+
+        <!-- Input and Control Panel -->
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border border-blue-200">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Lesson Parameters</h2>
+            <form id="lesson-form" onsubmit="generateLessonPlan(event)">
+
+                <!-- Subject and Grade Level Inputs -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- NEW: Subject -->
+                    <div class="col-span-1">
+                        <label for="subject-input" class="block text-sm font-medium text-gray-700 mb-1">
+                            Subject (Asignatura)
+                        </label>
+                        <input type="text" id="subject-input" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                            placeholder="e.g., Mathematics, Filipino, Araling Panlipunan">
+                    </div>
+                    
+                    <!-- NEW: Grade Level -->
+                    <div class="col-span-1">
+                        <label for="grade-level-input" class="block text-sm font-medium text-gray-700 mb-1">
+                            Grade Level (Baitang)
+                        </label>
+                        <input type="text" id="grade-level-input" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                            placeholder="e.g., Grade 6, Baitang 10, Senior High School">
+                    </div>
+                </div>
+
+                <!-- 1. Content Standard -->
+                <div class="mb-4">
+                    <label for="content-standard" class="block text-sm font-medium text-gray-700 mb-1">
+                        1. Pamantayang Nilalaman (Content Standard)
+                    </label>
+                    <textarea id="content-standard" rows="2" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                        placeholder="e.g., Naipamamalas ang pagkaunawa sa kahalagahan ng paggamit ng Fraction sa pang-araw-araw na buhay."></textarea>
+                </div>
+
+                <!-- 2. Performance Standard -->
+                <div class="mb-4">
+                    <label for="performance-standard" class="block text-sm font-medium text-gray-700 mb-1">
+                        2. Pamantayan sa Pagganap (Performance Standard)
+                    </label>
+                    <textarea id="performance-standard" rows="2" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                        placeholder="e.g., Naisasagawa ang matagumpay na paglutas ng problema gamit ang iba't ibang operasyon ng Fraction."></textarea>
+                </div>
+                
+                <!-- 3. Learning Competency -->
+                <div class="mb-6">
+                    <label for="learning-competency" class="block text-sm font-medium text-gray-700 mb-1">
+                        3. Pamantayan sa Pagkatuto (Learning Competency) - Weekly Focus
+                    </label>
+                    <textarea id="learning-competency" rows="3" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition duration-150"
+                        placeholder="e.g., Solves routine and non-routine problems involving addition and/or subtraction of fractions using appropriate problem solving strategies and tools. (M6NS-IId-87.3)"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">
+                        *Awtomatikong gagawin ng AI ang Paksang Aralin (Main Topic) batay sa lahat ng input.
+                    </p>
+                </div>
+                
+                <!-- Generate and Download Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button type="submit" id="generate-button"
+                        class="flex-1 flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:bg-blue-400">
+                        <svg id="spinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="button-text">Generate 5-Day Lesson Plan (Auto-Topic)</span>
+                    </button>
+
+                    <button type="button" id="download-word-button" onclick="convertToWord()"
+                        class="flex-1 flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out hidden disabled:bg-green-400">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download as MS Word (.doc)
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Notification/Message Area -->
+        <div id="message-box" class="hidden p-4 mb-6 text-sm rounded-xl bg-red-100 text-red-700 border border-red-200" role="alert"></div>
+
+        <!-- Lesson Plan Output Area -->
+        <div id="lesson-plan-container" class="bg-white p-6 rounded-xl shadow-2xl border border-blue-300 hidden">
+            <div id="lesson-plan-output" class="relative">
+                <!-- Content will be rendered here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Implementation -->
+    <script type="module">
+        // Global variables required for Canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // API Configuration
+        const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=";
+        const API_KEY = ""; // Canvas will provide this during runtime
+
+        // Elements
+        const form = document.getElementById('lesson-form');
+        const subjectInput = document.getElementById('subject-input'); // NEW
+        const gradeLevelInput = document.getElementById('grade-level-input'); // NEW
+        const contentStandardInput = document.getElementById('content-standard');
+        const performanceStandardInput = document.getElementById('performance-standard');
+        const learningCompetencyInput = document.getElementById('learning-competency');
+        const generateButton = document.getElementById('generate-button');
+        const buttonText = document.getElementById('button-text');
+        const spinner = document.getElementById('spinner');
+        const messageBox = document.getElementById('message-box');
+        const lessonPlanContainer = document.getElementById('lesson-plan-container');
+        const lessonPlanOutput = document.getElementById('lesson-plan-output');
+        const downloadWordButton = document.getElementById('download-word-button');
+
+        // Global storage for the generated data to be used by the download function
+        window.latestLessonData = null; 
+
+        // --- Utility Functions ---
+
+        function showLoading(isLoading) {
+            generateButton.disabled = isLoading;
+            spinner.classList.toggle('hidden', !isLoading);
+            buttonText.textContent = isLoading ? 'Generating...' : 'Generate 5-Day Lesson Plan (Auto-Topic)';
+        }
+
+        function showMessage(type, message) {
+            messageBox.textContent = message;
+            messageBox.className = 'p-4 mb-6 text-sm rounded-xl border';
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-700', 'border-red-200');
+            } else if (type === 'success') {
+                messageBox.classList.add('bg-green-100', 'text-green-700', 'border-green-200');
+            }
+            messageBox.classList.remove('hidden');
+        }
+
+        function hideMessage() {
+            messageBox.classList.add('hidden');
+        }
+
+        // --- Core Lesson Plan Generation Logic ---
+
+        const JSON_SCHEMA = {
+            "type": "OBJECT",
+            "properties": {
+                "WeeklyStandards": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "ContentStandard": { "type": "STRING", "description": "Pamantayang Nilalaman (Based on the given competency)" },
+                        "PerformanceStandard": { "type": "STRING", "description": "Pamantayan sa Pagganap (Based on the given competency)" },
+                        "LearningCompetency": { "type": "STRING", "description": "Pamantayan sa Pagkatuto (The specific code and statement, repeat the input if needed)" },
+                        "WeeklyTopic": { "type": "STRING", "description": "II. NILALAMAN - Paksang Aralin" }
+                    },
+                    "propertyOrdering": ["ContentStandard", "PerformanceStandard", "LearningCompetency", "WeeklyTopic"]
+                },
+                "DailyLessons": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "Day": { "type": "STRING", "enum": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"] },
+                            "DailyObjective": { "type": "STRING", "description": "I. LAYUNIN - Layunin ng Aralin (Specific to this day's focus)" },
+                            "Integration": { "type": "STRING", "description": "I. LAYUNIN - INTEGRATION (e.g., Mathematics, Filipino, Health)" },
+                            "Materials": { "type": "STRING", "description": "III. KAGAMITANG PANTURO - B. IBA PANG KAGAMITANG PANTURO (List specific materials)" },
+                            "Procedure": {
+                                "type": "OBJECT",
+                                "properties": {
+                                    "Drill": { "type": "STRING", "description": "A. PAGSASANAY/ DRILL (Short, quick activity)" },
+                                    "ReviewAndPresentation": { "type": "STRING", "description": "B. BALIK-ARAL SA NAKARAANG ARALIN AT/O PAGSISIMULA NG BAGONG ARALIN" },
+                                    "Examples": { "type": "STRING", "description": "C. PAG-UUGNAY NG MGA HALIMBAWA SA BAGONG ARALIN" },
+                                    "Discussion1": { "type": "STRING", "description": "D. PAGTALAKAY NG BAGONG KONSEPTO AT PAGLALAHAD NG BAGONG KASANAYAN #1" },
+                                    "Discussion2": { "type": "STRING", "description": "E. PAGLALAHAD NG BAGONG KASANAYAN #2" },
+                                    "DevelopingMastery": { "type": "STRING", "description": "F. PAGLINANG SA KABIHASAAN (Tungo sa formative assessment)" },
+                                    "Generalization": { "type": "STRING", "description": "G. PAGLALAHAT NG ARALIN (ELABORATE - The key takeaway)" },
+                                    "Application": { "type": "STRING", "description": "H. PAGLALAPAT NG ARALIN SA PANG-ARAW-ARAW NA BUHAY (Practical application)" },
+                                    "Evaluation": { "type": "STRING", "description": "I. PAGTATAYA NG ARALIN (EVALUATION - Specific assessment activity/questions)" }
+                                },
+                                "propertyOrdering": ["Drill", "ReviewAndPresentation", "Examples", "Discussion1", "Discussion2", "DevelopingMastery", "Generalization", "Application", "Evaluation"]
+                            }
+                        },
+                        "propertyOrdering": ["Day", "DailyObjective", "Integration", "Materials", "Procedure"]
+                    },
+                    "description": "An array containing five distinct daily lessons (MONDAY to FRIDAY)."
+                }
+            },
+            "propertyOrdering": ["WeeklyStandards", "DailyLessons"]
+        };
+
+        const SYSTEM_PROMPT = `You are an expert curriculum specialist in the Philippines.
+        Your task is to generate a comprehensive, structured Daily Lesson Log (DLL) for one full week (5 days) based on the provided Subject, Grade Level, Content Standard, Performance Standard, and Learning Competency.
+        The weekly plan must follow a logical progression, with each daily lesson building towards the main competency.
+        You must strictly adhere to the provided JSON schema for the entire output.
+        The content must be appropriate for the specified Subject and Grade Level, written in a teaching style suitable for Filipino teachers.
+        For the WeeklyStandards, use the teacher's input directly for 'ContentStandard', 'PerformanceStandard', and 'LearningCompetency'.
+        Provide creative and specific activities for the 'Pamamaraan' section.`;
+
+        // Function must be attached to the window object to be accessible from the global HTML 'onsubmit' attribute
+        window.generateLessonPlan = async function(event) {
+            event.preventDefault();
+            hideMessage();
+
+            const subject = subjectInput.value.trim(); // NEW
+            const gradeLevel = gradeLevelInput.value.trim(); // NEW
+            const contentStandard = contentStandardInput.value.trim();
+            const performanceStandard = performanceStandardInput.value.trim();
+            const learningCompetency = learningCompetencyInput.value.trim();
+
+            if (!subject || !gradeLevel || !contentStandard || !performanceStandard || !learningCompetency) {
+                showMessage('error', 'Paki-lagay ang Subject, Grade Level, at lahat ng tatlong Pamantayan (Nilalaman, Pagganap, at Pagkatuto) para makapag-generate.');
+                return;
+            }
+
+            showLoading(true);
+            lessonPlanContainer.classList.add('hidden');
+            lessonPlanOutput.innerHTML = '';
+            downloadWordButton.classList.add('hidden');
+
+            // UPDATED USER QUERY: Now includes subject and grade level.
+            const userQuery = `Generate a 5-day Daily Lesson Log (DLL).
+            Subject (Asignatura): "${subject}"
+            Grade Level (Baitang): "${gradeLevel}"
+            Content Standard (Pamantayang Nilalaman): "${contentStandard}"
+            Performance Standard (Pamantayan sa Pagganap): "${performanceStandard}"
+            Learning Competency (Pamantayan sa Pagkatuto): "${learningCompetency}"
+            Please use the provided standards for the corresponding JSON fields. Automatically infer a suitable Main Topic (Paksang Aralin) based on these standards and include it in the 'WeeklyTopic' field, and generate the 'DailyLessons' array.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: JSON_SCHEMA
+                },
+            };
+
+            const apiUrl = API_URL + API_KEY;
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!jsonText) {
+                    throw new Error("Received an empty response from the API.");
+                }
+
+                const lessonData = JSON.parse(jsonText);
+                window.latestLessonData = lessonData;
+                renderLessonPlan(lessonData);
+                lessonPlanContainer.classList.remove('hidden');
+                downloadWordButton.classList.remove('hidden');
+                showMessage('success', 'Lesson Plan successfully generated! Maaari na itong i-download.');
+
+            } catch (error) {
+                console.error("Lesson Plan Generation Failed:", error);
+                showMessage('error', `Generation failed. Please check the console for details. Error: ${error.message}`);
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // --- Download to MS Word Function ---
+        window.convertToWord = function() {
+            const data = window.latestLessonData;
+            if (!data) {
+                showMessage('error', 'Walang Lesson Plan na nabuo para i-download. Paki-generate muna ang Lesson Plan.');
+                return;
+            }
+
+            // Create a file name based on the topic
+            const subject = subjectInput.value.trim().replace(/[^a-z0-9]/gi, '_').toLowerCase().slice(0, 10);
+            const weeklyTopic = data.WeeklyStandards?.WeeklyTopic || "Lesson Plan";
+            // Sanitize topic for filename
+            const filename = `${subject}_${weeklyTopic.replace(/[^a-z0-9]/gi, '_').toLowerCase().slice(0, 20)}_DLL.doc`;
+            const content = lessonPlanOutput.innerHTML;
+
+            // --- MSO (Microsoft Office) optimized HTML template ---
+            const htmlContent = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>${weeklyTopic}</title>
+                    <!--[if gte mso 9]><xml>
+                        <w:WordDocument>
+                            <w:View>Print</w:View>
+                            <w:Zoom>100</w:Zoom>
+                            <w:DoNotOptimizeForBrowser/>
+                        </w:WordDocument>
+                    </xml><![endif]-->
+                    <style>
+                        /* CSS optimized for Word rendering */
+                        body { font-family: "Arial", sans-serif; font-size: 11pt; }
+                        table {
+                            border-collapse: collapse;
+                            width: 100%;
+                            border: 1pt solid #000;
+                            margin-bottom: 20pt;
+                        }
+                        th, td {
+                            border: 1pt solid #000;
+                            padding: 8pt;
+                            vertical-align: top;
+                            font-size: 10pt;
+                            line-height: 1.3;
+                        }
+                        thead th {
+                            background-color: #d1e5ff; 
+                            font-weight: bold;
+                            text-align: center;
+                        }
+                        .prelim-activities-cell {
+                            background-color: #f0f9ff;
+                            font-weight: bold;
+                            width: 250px; 
+                            min-width: 250px;
+                            max-width: 250px;
+                            word-break: break-word;
+                        }
+                        .p-4 { padding: 12pt; }
+                        .text-lg { font-size: 14pt; }
+                        .font-bold { font-weight: bold; }
+
+                        /* Standard page setup for Legal size, landscape */
+                        @page Section1 {
+                            size: 13in 8.5in; /* Legal size (Long Bond Paper) - Landscape (Width x Height) */
+                            mso-page-orientation: landscape;
+                            margin: 0.75in 0.75in 0.75in 0.75in; /* Adjusted margins for better landscape fit */
+                            mso-header-margin:.5in;
+                            mso-footer-margin:.5in;
+                            mso-paper-source:0;
+                        }
+                        div.Section1 { page:Section1; }
+                    </style>
+                </head>
+                <body>
+                    <div class="Section1">
+                        ${content}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // Create a Blob from the HTML content, setting the type for MS Word compatibility
+            const blob = new Blob([htmlContent], {
+                type: "application/msword;charset=utf-8"
+            });
+
+            // Use a temporary link to trigger the download
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- Output Rendering Function ---
+
+        function renderLessonPlan(data) {
+            const { WeeklyStandards, DailyLessons } = data;
+            
+            // Retrieve dynamic inputs for the header display
+            const subject = subjectInput.value.trim();
+            const gradeLevel = gradeLevelInput.value.trim();
+
+
+            // Start HTML for the table
+            let html = `
+                <div class="p-4 mb-6 bg-blue-50 rounded-lg border border-blue-200">
+                    <h2 class="text-xl font-bold text-blue-800 mb-4">Daily Lesson Log (DLL) - Buong Linggo</h2>
+                    <p class="mb-1 text-sm"><strong class="w-48 inline-block">Subject / Asignatura:</strong> <span class="font-semibold">${subject}</span></p>
+                    <p class="mb-4 text-sm"><strong class="w-48 inline-block">Grade Level / Baitang:</strong> <span class="font-semibold">${gradeLevel}</span></p>
+                    
+                    <h3 class="text-lg font-bold text-blue-700 mb-2 border-t pt-2 border-blue-300">I. LAYUNIN (WEEKLY STANDARDS)</h3>
+                    <p class="mb-1 text-sm"><strong class="w-48 inline-block">Pamantayang Nilalaman:</strong> ${WeeklyStandards.ContentStandard || 'N/A'}</p>
+                    <p class="mb-1 text-sm"><strong class="w-48 inline-block">Pamantayan sa Pagganap:</strong> ${WeeklyStandards.PerformanceStandard || 'N/A'}</p>
+                    <p class="mb-1 text-sm"><strong class="w-48 inline-block">Pamantayan sa Pagkatuto:</strong> ${WeeklyStandards.LearningCompetency || 'N/A'}</p>
+                    
+                    <h3 class="text-lg font-bold text-blue-700 mt-4 mb-2 border-t pt-2 border-blue-300">II. NILALAMAN</h3>
+                    <p class="text-sm"><strong class="w-48 inline-block">Paksang Aralin:</strong> ${WeeklyStandards.WeeklyTopic || 'N/A'}</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-300 bg-white">
+                    <thead class="bg-blue-100">
+                        <tr>
+                            <th class="px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider w-1/4 min-w-[250px]">
+                                IV. PAMAMARAAN
+                            </th>
+                            ${DailyLessons.map(day => `
+                                <th class="px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider border-l border-gray-300 min-w-[200px]">
+                                    ${day.Day}
+                                </th>
+                            `).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 text-sm">
+            `;
+
+            // --- Row 1: Daily Objectives and Integration ---
+            html += `
+                <tr class="hover:bg-gray-50">
+                    <td class="prelim-activities-cell font-bold text-blue-600">Layunin (Daily Objective)</td>
+                    ${DailyLessons.map(day => `<td class="p-3 border-l border-gray-200">${day.DailyObjective}</td>`).join('')}
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="prelim-activities-cell font-bold text-blue-600">INTEGRATION</td>
+                    ${DailyLessons.map(day => `<td class="p-3 border-l border-gray-200">${day.Integration}</td>`).join('')}
+                </tr>
+                <tr class="hover:bg-gray-50">
+                    <td class="prelim-activities-cell font-bold text-blue-600">III. KAGAMITANG PANTURO</td>
+                    ${DailyLessons.map(day => `<td class="p-3 border-l border-gray-200">${day.Materials}</td>`).join('')}
+                </tr>
+            `;
+
+            // --- Row 2: Preliminary Activities (Standardized, single column) ---
+            const standardPrelim = `1. Pambungad na Pagbati<br>2. Panalangin<br>3. Pampasiglang Awitin<br>4. Pag-tsek ng Attendance<br>5. Pagbibigay ng Pamantayan`;
+            html += `
+                <tr class="bg-gray-100">
+                    <td class="prelim-activities-cell font-bold text-gray-800">Preliminary Activities</td>
+                    <td class="p-3 border-l border-gray-200 text-xs text-gray-600 italic bg-gray-50" colspan="5">${standardPrelim} (Standardized)</td>
+                </tr>
+            `;
+
+            // --- Rows 3-11: Daily Procedures (A to I) ---
+            const procedureSteps = [
+                { key: 'Drill', label: 'A. PAGSASANAY/ DRILL' },
+                { key: 'ReviewAndPresentation', label: 'B. BALIK-ARAL SA NAKARAANG ARALIN AT/O PAGSISIMULA NG BAGONG ARALIN' },
+                { key: 'Examples', label: 'C. PAG-UUGNAY NG MGA HALIMBAWA SA BAGONG ARALIN' },
+                { key: 'Discussion1', label: 'D. PAGTALAKAY NG BAGONG KONSEPTO AT PAGLALAHAD NG BAGONG KASANAYAN #1' },
+                { key: 'Discussion2', label: 'E. PAGLALAHAD NG BAGONG KASANAYAN #2' },
+                { key: 'DevelopingMastery', label: 'F. PAGLINANG SA KABIHASAAN (Tungo sa formative assessment)' },
+                { key: 'Generalization', label: 'G. PAGLALAHAT NG ARALIN (ELABORATE)' },
+                { key: 'Application', label: 'H. PAGLALAPAT NG ARALIN SA PANG-ARAW-ARAW NA BUHAY' },
+                { key: 'Evaluation', label: 'I. PAGTATAYA NG ARALIN (EVALUATION)' },
+            ];
+
+            procedureSteps.forEach(step => {
+                html += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="prelim-activities-cell font-medium text-gray-800">${step.label}</td>
+                        ${DailyLessons.map(day => {
+                            // Replace <br> with <w:br> for better Word line break formatting
+                            const content = (day.Procedure[step.key] || 'Walang nakalagay na aktibidad.').replace(/<br>/g, '<w:br/>');
+                            return `<td class="p-3 border-l border-gray-200">${content}</td>`;
+                        }).join('')}
+                    </tr>
+                `;
+            });
+
+            // Close table and container
+            html += `
+                    </tbody>
+                </table>
+                </div>
+            `;
+
+            lessonPlanOutput.innerHTML = html;
+        }
+
+        // --- Initial Placeholder Content ---
+        window.onload = () => {
+             // Example placeholders for quick use
+            /*
+            subjectInput.value = "Mathematics";
+            gradeLevelInput.value = "Grade 6";
+            contentStandardInput.value = "Naipamamalas ang pagkaunawa sa konsepto ng Fractions at ang apat na fundamental operations.";
+            performanceStandardInput.value = "Nakagagawa ng mga simpleng proyekto at nakalulutas ng mga problema gamit ang Fractions.";
+            learningCompetencyInput.value = "Solves routine and non-routine problems involving addition and/or subtraction of fractions using appropriate problem solving strategies and tools. (M6NS-IId-87.3)";
+            */
+        };
+    </script>
+</body>
+</html>
